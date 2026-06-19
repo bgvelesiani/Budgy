@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -340,6 +341,7 @@ private fun StatCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsSheet(currencyViewModel: CurrencyViewModel, exportState: ExportState) {
+    val context = LocalContext.current
     val themeModeString by currencyViewModel.themeMode.collectAsStateWithLifecycle()
     val currentMode = ThemeMode.entries.find { it.name == themeModeString } ?: ThemeMode.SYSTEM
     val supportsDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -403,6 +405,27 @@ private fun SettingsSheet(currencyViewModel: CurrencyViewModel, exportState: Exp
         SettingsInfoRow("Version", "1.0.0")
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
         SettingsInfoRow("Storage", "Local only")
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("Privacy Policy", style = MaterialTheme.typography.bodyMedium)
+            TextButton(
+                onClick = {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://bgvelesiani.github.io/Budgy/privacy-policy.html"))
+                    )
+                },
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text("View", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary)
+            }
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
 
         // Export button
