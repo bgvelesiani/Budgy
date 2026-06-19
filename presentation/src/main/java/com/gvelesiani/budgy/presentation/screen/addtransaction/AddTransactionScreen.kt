@@ -262,7 +262,16 @@ fun AddTransactionScreen(
             NumPad(
                 onDigit = { digit ->
                     val current = state.amount
-                    if (current.length < 10) viewModel.onAmountChange(current + digit)
+                    // Max 10 chars total; max 2 decimal places
+                    val dotIndex = current.indexOf('.')
+                    val tooManyDecimals = dotIndex != -1 && current.length - dotIndex > 2
+                    // Prevent leading zeros like "007" (allow "0." though)
+                    val wouldBeLeadingZero = current == "0" && digit == "0"
+                    val wouldReplaceLeadingZero = current == "0" && digit != "0"
+                    if (!tooManyDecimals && !wouldBeLeadingZero && current.length < 10) {
+                        val next = if (wouldReplaceLeadingZero) digit else current + digit
+                        viewModel.onAmountChange(next)
+                    }
                 },
                 onBackspace = {
                     val current = state.amount
@@ -270,7 +279,7 @@ fun AddTransactionScreen(
                 },
                 onDecimal = {
                     val current = state.amount
-                    if (!current.contains(".")) {
+                    if (!current.contains(".") && current.length < 9) {
                         viewModel.onAmountChange(if (current.isEmpty()) "0." else "$current.")
                     }
                 },

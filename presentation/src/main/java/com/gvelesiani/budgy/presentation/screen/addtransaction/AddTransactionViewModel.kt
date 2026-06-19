@@ -23,7 +23,7 @@ data class AddTransactionUiState(
     val selectedCategoryId: Long? = null,
     val date: Long = System.currentTimeMillis(),
     val note: String = "",
-    val emoji: String = "💳",
+    val emoji: String = "",
     val categories: List<Category> = emptyList(),
     val isSaved: Boolean = false,
     val isLoading: Boolean = false,

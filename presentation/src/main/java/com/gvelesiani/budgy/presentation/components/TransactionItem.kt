@@ -63,15 +63,29 @@ fun TransactionItem(
             modifier = Modifier.padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Emoji icon box
+            // Emoji icon box — falls back to category initial for old transactions
             Box(
                 modifier = Modifier
                     .size(46.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(
+                        if (transaction.emoji.isEmpty())
+                            android.graphics.Color.valueOf(transaction.categoryColor.toInt())
+                                .let { Color(transaction.categoryColor).copy(alpha = 0.15f) }
+                        else MaterialTheme.colorScheme.surfaceVariant
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = transaction.emoji, fontSize = 22.sp)
+                if (transaction.emoji.isEmpty()) {
+                    Text(
+                        text = transaction.categoryName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                        fontWeight = FontWeight.Bold,
+                        color = Color(transaction.categoryColor),
+                        fontSize = 18.sp
+                    )
+                } else {
+                    Text(text = transaction.emoji, fontSize = 22.sp)
+                }
             }
 
             Spacer(Modifier.width(14.dp))

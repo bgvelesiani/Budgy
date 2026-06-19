@@ -8,18 +8,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import android.content.Intent
+import android.os.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -27,8 +31,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gvelesiani.budgy.presentation.components.*
-import android.os.Build
 import com.gvelesiani.budgy.presentation.settings.CurrencyViewModel
+import com.gvelesiani.budgy.presentation.settings.ExportState
 import com.gvelesiani.budgy.presentation.theme.ExpenseColor
 import com.gvelesiani.budgy.presentation.theme.IncomeColor
 import com.gvelesiani.budgy.presentation.theme.LocalCurrencySymbol
@@ -46,13 +50,28 @@ fun DashboardScreen(
     currencyViewModel: CurrencyViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val exportState by currencyViewModel.exportState.collectAsStateWithLifecycle()
     val currency = LocalCurrencySymbol.current
+    val context = LocalContext.current
     val month = Calendar.getInstance()
         .getDisplayName(Calendar.MONTH, Calendar.LONG, java.util.Locale.getDefault()) ?: ""
     val year = Calendar.getInstance().get(Calendar.YEAR)
 
     var showCurrencySheet by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
+
+    // Launch share sheet when export URI is ready
+    LaunchedEffect(Unit) {
+        currencyViewModel.shareUri.collect { uri ->
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/json"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, "Budgy Data Export")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(intent, "Export Budgy data"))
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -257,7 +276,7 @@ fun DashboardScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
         ) {
-            SettingsSheet(currencyViewModel = currencyViewModel)
+            SettingsSheet(currencyViewModel = currencyViewModel, exportState = exportState)
         }
     }
 }
@@ -320,7 +339,7 @@ private fun StatCard(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SettingsSheet(currencyViewModel: CurrencyViewModel) {
+private fun SettingsSheet(currencyViewModel: CurrencyViewModel, exportState: ExportState) {
     val themeModeString by currencyViewModel.themeMode.collectAsStateWithLifecycle()
     val currentMode = ThemeMode.entries.find { it.name == themeModeString } ?: ThemeMode.SYSTEM
     val supportsDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -384,6 +403,37 @@ private fun SettingsSheet(currencyViewModel: CurrencyViewModel) {
         SettingsInfoRow("Version", "1.0.0")
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
         SettingsInfoRow("Storage", "Local only")
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+
+        // Export button
+        Spacer(Modifier.height(4.dp))
+        val isExporting = exportState == ExportState.Loading
+        OutlinedButton(
+            onClick = { currencyViewModel.exportData() },
+            enabled = !isExporting,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            if (isExporting) {
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text("Exporting…")
+            } else {
+                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Export Data")
+            }
+        }
+
+        // Export error
+        if (exportState is ExportState.Error) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = exportState.message,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }
 

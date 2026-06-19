@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BudgetDao {
+    @Query("SELECT * FROM budgets")
+    fun getAll(): Flow<List<BudgetEntity>>
+
     @Query("SELECT * FROM budgets WHERE month = :month AND year = :year")
     fun getByMonthYear(month: Int, year: Int): Flow<List<BudgetEntity>>
 
