@@ -6,6 +6,7 @@ import com.gvelesiani.budgy.domain.model.Transaction
 import com.gvelesiani.budgy.domain.model.TransactionType
 import com.gvelesiani.budgy.domain.usecase.budget.GetBudgetsUseCase
 import com.gvelesiani.budgy.domain.usecase.transaction.DeleteTransactionUseCase
+import com.gvelesiani.budgy.domain.usecase.transaction.GetAllTimeTotalsUseCase
 import com.gvelesiani.budgy.domain.usecase.transaction.GetMonthlyTotalsUseCase
 import com.gvelesiani.budgy.domain.usecase.transaction.GetTransactionsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,16 +19,19 @@ data class DashboardUiState(
     val recentTransactions: List<Transaction> = emptyList(),
     val monthlyIncome: Double = 0.0,
     val monthlyExpense: Double = 0.0,
+    val allTimeIncome: Double = 0.0,
+    val allTimeExpense: Double = 0.0,
     val isLoading: Boolean = true,
     val sparklinePoints: List<Float> = emptyList()
 ) {
-    val balance: Double get() = monthlyIncome - monthlyExpense
+    val balance: Double get() = allTimeIncome - allTimeExpense
 }
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     getTransactions: GetTransactionsUseCase,
     getMonthlyTotals: GetMonthlyTotalsUseCase,
+    getAllTimeTotals: GetAllTimeTotalsUseCase,
     getBudgets: GetBudgetsUseCase,
     private val deleteTransaction: DeleteTransactionUseCase
 ) : ViewModel() {
@@ -40,22 +44,26 @@ class DashboardViewModel @Inject constructor(
         getTransactions(),
         getMonthlyTotals.income(month, year),
         getMonthlyTotals.expense(month, year),
-        getBudgets(month, year)
-    ) { transactions, income, expense, _ ->
+        getAllTimeTotals.income(),
+        getAllTimeTotals.expense()
+    ) { transactions, monthIncome, monthExpense, allIncome, allExpense ->
         DashboardUiState(
             recentTransactions = transactions.take(5),
-            monthlyIncome = income,
-            monthlyExpense = expense,
+            monthlyIncome = monthIncome,
+            monthlyExpense = monthExpense,
+            allTimeIncome = allIncome,
+            allTimeExpense = allExpense,
             isLoading = false,
             sparklinePoints = buildSparkline(transactions)
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardUiState())
 
-    fun deleteTransaction(id: Long) = viewModelScope.launch { deleteTransaction.invoke(id) }
+    fun deleteTransaction(id: Long) = viewModelScope.launch {
+        runCatching { deleteTransaction.invoke(id) }
+    }
 
     private fun buildSparkline(transactions: List<Transaction>): List<Float> {
         val cal = Calendar.getInstance()
-        // Last 7 days — daily expense sum
         return (6 downTo 0).map { daysAgo ->
             val target = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -daysAgo) }
             transactions

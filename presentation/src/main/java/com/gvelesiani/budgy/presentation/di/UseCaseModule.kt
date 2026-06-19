@@ -16,9 +16,12 @@ object UseCaseModule {
 
     @Provides fun provideGetTransactions(r: TransactionRepository) = GetTransactionsUseCase(r)
     @Provides fun provideAddTransaction(r: TransactionRepository) = AddTransactionUseCase(r)
+    @Provides fun provideUpdateTransaction(r: TransactionRepository) = UpdateTransactionUseCase(r)
+    @Provides fun provideGetTransactionById(r: TransactionRepository) = GetTransactionByIdUseCase(r)
     @Provides fun provideDeleteTransaction(r: TransactionRepository) = DeleteTransactionUseCase(r)
     @Provides fun provideSearchTransactions(r: TransactionRepository) = SearchTransactionsUseCase(r)
     @Provides fun provideGetMonthlyTotals(r: TransactionRepository) = GetMonthlyTotalsUseCase(r)
+    @Provides fun provideGetAllTimeTotals(r: TransactionRepository) = GetAllTimeTotalsUseCase(r)
 
     @Provides fun provideGetCategories(r: CategoryRepository) = GetCategoriesUseCase(r)
     @Provides fun provideAddCategory(r: CategoryRepository) = AddCategoryUseCase(r)

@@ -11,6 +11,7 @@ interface TransactionRepository {
     fun searchTransactions(query: String): Flow<List<Transaction>>
     fun getTransactionsByCategoryAndMonth(categoryId: Long, month: Int, year: Int): Flow<List<Transaction>>
     fun getTotalByTypeAndMonth(type: TransactionType, month: Int, year: Int): Flow<Double>
+    fun getTotalByType(type: TransactionType): Flow<Double>
     suspend fun addTransaction(transaction: Transaction)
     suspend fun updateTransaction(transaction: Transaction)
     suspend fun deleteTransaction(id: Long)

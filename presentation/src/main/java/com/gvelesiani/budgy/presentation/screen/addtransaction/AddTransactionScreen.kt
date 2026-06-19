@@ -25,9 +25,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gvelesiani.budgy.domain.model.TransactionType
+import androidx.compose.foundation.border
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import com.gvelesiani.budgy.presentation.components.BudgyButton
 import com.gvelesiani.budgy.presentation.components.NumPad
 import com.gvelesiani.budgy.presentation.components.toDateString
+import com.gvelesiani.budgy.presentation.screen.categories.PRESET_EMOJIS
 import com.gvelesiani.budgy.presentation.theme.ExpenseColor
 import com.gvelesiani.budgy.presentation.theme.ExpenseColorDim
 import com.gvelesiani.budgy.presentation.theme.IncomeColor
@@ -60,7 +64,7 @@ fun AddTransactionScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Add Transaction", style = MaterialTheme.typography.titleLarge) },
+                title = { Text(if (state.isEditing) "Edit Transaction" else "Add Transaction", style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -181,6 +185,37 @@ fun AddTransactionScreen(
                 }
             }
 
+            // ── Emoji picker ──────────────────────────────────────────────
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Emoji", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(PRESET_EMOJIS) { emoji ->
+                        val selected = state.emoji == emoji
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (selected) (if (isExpense) ExpenseColor else IncomeColor).copy(alpha = 0.15f)
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                )
+                                .then(
+                                    if (selected) Modifier.border(
+                                        2.dp,
+                                        if (isExpense) ExpenseColor else IncomeColor,
+                                        RoundedCornerShape(12.dp)
+                                    ) else Modifier
+                                )
+                                .clickable { viewModel.onEmojiChange(emoji) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = emoji, style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
+            }
+
             // ── Title + date row ──────────────────────────────────────────
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -244,7 +279,7 @@ fun AddTransactionScreen(
 
             // ── Save ──────────────────────────────────────────────────────
             BudgyButton(
-                text = "Save Transaction",
+                text = if (state.isEditing) "Update Transaction" else "Save Transaction",
                 onClick = viewModel::save,
                 modifier = Modifier.padding(bottom = 8.dp)
             )

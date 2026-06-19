@@ -62,6 +62,9 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun deleteTransaction(id: Long) = transactionDao.delete(id)
 
+    override fun getTotalByType(type: TransactionType): Flow<Double> =
+        transactionDao.getTotalByType(type.name)
+
     override suspend fun getTransactionById(id: Long): Transaction? =
         transactionDao.getById(id)?.toDomain()
 }

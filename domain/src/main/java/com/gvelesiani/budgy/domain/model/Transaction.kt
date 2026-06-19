@@ -9,7 +9,8 @@ data class Transaction(
     val categoryName: String = "",
     val categoryColor: Long = 0L,
     val date: Long,
-    val note: String = ""
+    val note: String = "",
+    val emoji: String = "💳"
 )
 
 enum class TransactionType { INCOME, EXPENSE }

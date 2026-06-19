@@ -19,7 +19,7 @@ data class CategoriesUiState(
 data class AddCategoryForm(
     val name: String = "",
     val selectedColor: Long = PRESET_COLORS.first(),
-    val selectedIcon: String = PRESET_ICONS.first(),
+    val selectedIcon: String = PRESET_EMOJIS.first(),
     val isSaved: Boolean = false,
     val error: String? = null
 )
@@ -34,6 +34,19 @@ val PRESET_ICONS = listOf(
     "restaurant", "directions_car", "shopping_bag", "movie",
     "favorite", "bolt", "home", "school",
     "flight", "category", "sports", "pets"
+)
+
+val PRESET_EMOJIS = listOf(
+    "🍕", "🍔", "🍜", "🥗", "☕", "🍺",
+    "🚗", "🚌", "✈️", "🚂", "🛵", "⛽",
+    "🛍️", "👔", "💻", "📱", "⌚", "👟",
+    "🎬", "🎮", "🎵", "🎯", "🎲", "📺",
+    "❤️", "💊", "🏃", "🧘", "🏋️", "🩺",
+    "🏠", "💡", "🔧", "🧹", "💧", "🛋️",
+    "📚", "🎓", "✏️", "🔬", "📖", "🖊️",
+    "🌍", "🏖️", "🏔️", "🗺️", "🎒", "🛂",
+    "💰", "💳", "💵", "🏦", "📈", "🪙",
+    "🐕", "🐈", "🌱", "🌊", "🔥", "⭐"
 )
 
 @HiltViewModel
@@ -61,10 +74,17 @@ class CategoriesViewModel @Inject constructor(
         if (f.name.isBlank()) { _form.update { it.copy(error = "Name is required") }; return }
 
         viewModelScope.launch {
-            addCategory(Category(name = f.name.trim(), iconName = f.selectedIcon, color = f.selectedColor))
-            _form.update { AddCategoryForm(isSaved = true) }
+            runCatching {
+                addCategory(Category(name = f.name.trim(), iconName = f.selectedIcon, color = f.selectedColor))
+            }.onSuccess {
+                _form.update { AddCategoryForm(isSaved = true) }
+            }.onFailure { e ->
+                _form.update { it.copy(error = e.message ?: "Failed to save category") }
+            }
         }
     }
 
-    fun delete(id: Long) = viewModelScope.launch { deleteCategory(id) }
+    fun delete(id: Long) = viewModelScope.launch {
+        runCatching { deleteCategory(id) }
+    }
 }

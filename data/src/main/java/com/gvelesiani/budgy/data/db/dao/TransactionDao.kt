@@ -24,6 +24,9 @@ interface TransactionDao {
     @Query("SELECT COALESCE(SUM(amount), 0.0) FROM transactions WHERE type = :type AND strftime('%m', date/1000, 'unixepoch') = printf('%02d', :month) AND strftime('%Y', date/1000, 'unixepoch') = :year")
     fun getTotalByTypeAndMonth(type: String, month: Int, year: String): Flow<Double>
 
+    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM transactions WHERE type = :type")
+    fun getTotalByType(type: String): Flow<Double>
+
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getById(id: Long): TransactionEntity?
 

@@ -58,17 +58,24 @@ class SalaryViewModel @Inject constructor(
         if (amount == null || amount <= 0) { _form.update { it.copy(error = "Enter a valid amount") }; return }
 
         viewModelScope.launch {
-            addSalary(Salary(
-                source = f.source.trim(),
-                amount = amount,
-                date = System.currentTimeMillis(),
-                isRecurring = f.isRecurring,
-                payDay = if (f.isRecurring) f.payDay else null,
-                note = f.note.trim()
-            ))
-            _form.update { AddSalaryForm(isSaved = true) }
+            runCatching {
+                addSalary(Salary(
+                    source = f.source.trim(),
+                    amount = amount,
+                    date = System.currentTimeMillis(),
+                    isRecurring = f.isRecurring,
+                    payDay = if (f.isRecurring) f.payDay else null,
+                    note = f.note.trim()
+                ))
+            }.onSuccess {
+                _form.update { AddSalaryForm(isSaved = true) }
+            }.onFailure { e ->
+                _form.update { it.copy(error = e.message ?: "Failed to save income") }
+            }
         }
     }
 
-    fun delete(id: Long) = viewModelScope.launch { deleteSalary(id) }
+    fun delete(id: Long) = viewModelScope.launch {
+        runCatching { deleteSalary(id) }
+    }
 }

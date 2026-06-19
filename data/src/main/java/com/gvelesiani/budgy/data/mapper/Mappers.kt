@@ -12,7 +12,8 @@ fun TransactionEntity.toDomain(categoryName: String = "", categoryColor: Long = 
     categoryName = categoryName,
     categoryColor = categoryColor,
     date = date,
-    note = note
+    note = note,
+    emoji = emoji
 )
 
 fun Transaction.toEntity() = TransactionEntity(
@@ -22,7 +23,8 @@ fun Transaction.toEntity() = TransactionEntity(
     type = type.name,
     categoryId = categoryId,
     date = date,
-    note = note
+    note = note,
+    emoji = emoji
 )
 
 fun CategoryEntity.toDomain() = Category(id = id, name = name, iconName = iconName, color = color)

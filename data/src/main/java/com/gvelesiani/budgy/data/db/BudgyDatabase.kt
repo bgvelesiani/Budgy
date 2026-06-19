@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [TransactionEntity::class, CategoryEntity::class, BudgetEntity::class, SalaryEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class BudgyDatabase : RoomDatabase() {
@@ -45,9 +45,15 @@ abstract class BudgyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN emoji TEXT NOT NULL DEFAULT '💳'")
+            }
+        }
+
         fun create(context: Context): BudgyDatabase {
             return Room.databaseBuilder(context, BudgyDatabase::class.java, "budgy.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

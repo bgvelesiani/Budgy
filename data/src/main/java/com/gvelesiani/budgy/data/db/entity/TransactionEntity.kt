@@ -11,5 +11,6 @@ data class TransactionEntity(
     val type: String,
     val categoryId: Long,
     val date: Long,
-    val note: String = ""
+    val note: String = "",
+    val emoji: String = "💳"
 )

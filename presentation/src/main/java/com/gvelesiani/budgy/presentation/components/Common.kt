@@ -1,7 +1,6 @@
 package com.gvelesiani.budgy.presentation.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -76,9 +75,11 @@ fun CategoryIcon(
     name: String,
     color: Long,
     size: Dp = 44.dp,
+    iconName: String = "",
     modifier: Modifier = Modifier
 ) {
     val bg = Color(color).copy(alpha = 0.15f)
+    val isEmoji = iconName.isNotEmpty() && !iconName.first().isLetter() && !iconName.first().isDigit()
     Box(
         modifier = modifier
             .size(size)
@@ -87,10 +88,10 @@ fun CategoryIcon(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
-            color = Color(color),
+            text = if (isEmoji) iconName else name.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+            color = if (isEmoji) Color.Unspecified else Color(color),
             fontWeight = FontWeight.Bold,
-            fontSize = (size.value * 0.38f).sp
+            fontSize = (size.value * if (isEmoji) 0.48f else 0.38f).sp
         )
     }
 }

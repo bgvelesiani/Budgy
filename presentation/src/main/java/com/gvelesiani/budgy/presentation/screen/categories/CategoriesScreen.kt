@@ -94,7 +94,7 @@ fun CategoriesScreen(viewModel: CategoriesViewModel = hiltViewModel()) {
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            CategoryIcon(name = cat.name, color = cat.color, size = 42.dp)
+                            CategoryIcon(name = cat.name, color = cat.color, size = 42.dp, iconName = cat.iconName)
                             Spacer(Modifier.width(14.dp))
                             Text(cat.name, fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -140,6 +140,37 @@ private fun AddCategoryForm(form: AddCategoryForm, viewModel: CategoriesViewMode
     ) {
         Text("Add Category", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         BudgyTextField(value = form.name, onValueChange = viewModel::onNameChange, label = "Name")
+
+        // ── Emoji picker ──────────────────────────────────────────────────
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Emoji", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(PRESET_EMOJIS) { emoji ->
+                    val selected = form.selectedIcon == emoji
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                if (selected) Color(form.selectedColor).copy(alpha = 0.2f)
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            .then(
+                                if (selected) Modifier.border(
+                                    2.dp, Color(form.selectedColor), RoundedCornerShape(12.dp)
+                                ) else Modifier
+                            )
+                            .clickable { viewModel.onIconChange(emoji) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = emoji, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+        }
+
+        // ── Color picker ──────────────────────────────────────────────────
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Color", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)

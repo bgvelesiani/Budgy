@@ -28,20 +28,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gvelesiani.budgy.domain.model.Salary
 import com.gvelesiani.budgy.presentation.components.*
+import com.gvelesiani.budgy.domain.util.ordinal
 import com.gvelesiani.budgy.presentation.theme.IncomeColor
 import com.gvelesiani.budgy.presentation.theme.IncomeColorDim
 import com.gvelesiani.budgy.presentation.theme.LocalCurrencySymbol
-
-private fun ordinal(day: Int): String {
-    val suffix = when {
-        day in 11..13 -> "th"
-        day % 10 == 1 -> "st"
-        day % 10 == 2 -> "nd"
-        day % 10 == 3 -> "rd"
-        else -> "th"
-    }
-    return "$day$suffix"
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
